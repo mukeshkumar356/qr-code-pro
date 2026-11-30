@@ -142,7 +142,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun generateQR(text: String) {
         try {
-            val hints = mapOf(EncodeHintType.MARGIN to 1)
+            // Without CHARACTER_SET, ZXing encodes as ISO-8859-1, which turns
+            // Hindi/other non-Latin text, ₹ and emoji into '?' in the QR.
+            val hints = mapOf(
+                EncodeHintType.MARGIN to 1,
+                EncodeHintType.CHARACTER_SET to "UTF-8"
+            )
             val matrix = MultiFormatWriter().encode(text, BarcodeFormat.QR_CODE, qrSize, qrSize, hints)
             // RGB_565 quantizes colors (the chosen foreground/background shades
             // get altered in the saved/shared PNG), so use ARGB_8888 and write
