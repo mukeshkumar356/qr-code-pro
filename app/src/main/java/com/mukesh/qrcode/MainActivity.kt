@@ -220,9 +220,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun shareQr() {
         val bmp = qrBitmap ?: return
-        val dir = cacheDir
+        // Only this subfolder is exposed through FileProvider (see
+        // provider_paths.xml), not the whole cache directory.
+        val dir = File(cacheDir, "shared")
         val file = File(dir, "qr_share.png")
         try {
+            if (!dir.isDirectory && !dir.mkdirs()) throw IOException("Cannot create $dir")
             FileOutputStream(file).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         } catch (e: IOException) {
             Toast.makeText(this, "Failed to share QR", Toast.LENGTH_SHORT).show()
