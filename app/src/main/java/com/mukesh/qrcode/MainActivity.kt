@@ -163,6 +163,12 @@ class MainActivity : AppCompatActivity() {
             b.ivQr.setImageBitmap(bmp)
             b.layoutQrResult.visibility = View.VISIBLE
         } catch (e: WriterException) {
+            // e.g. text too long to fit in a QR code. Drop the previous QR too:
+            // otherwise it stays on screen (and Save/Share keep working on it)
+            // while it no longer matches what is in the input box.
+            qrBitmap = null
+            b.ivQr.setImageDrawable(null)
+            b.layoutQrResult.visibility = View.GONE
             Toast.makeText(this, "Failed to generate QR", Toast.LENGTH_SHORT).show()
         }
     }
