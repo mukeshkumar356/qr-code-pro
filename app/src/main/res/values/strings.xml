@@ -1,3 +1,12 @@
 <resources>
     <string name="app_name">QR Code Pro</string>
+    <string name="cd_qr_image">Generated QR code</string>
+    <string name="cd_fg_1">QR color: black</string>
+    <string name="cd_fg_2">QR color: green</string>
+    <string name="cd_fg_3">QR color: blue</string>
+    <string name="cd_fg_4">QR color: magenta</string>
+    <string name="cd_bg_1">Background color: white</string>
+    <string name="cd_bg_2">Background color: light green</string>
+    <string name="cd_bg_3">Background color: light blue</string>
+    <string name="cd_bg_4">Background color: light yellow</string>
 </resources>
