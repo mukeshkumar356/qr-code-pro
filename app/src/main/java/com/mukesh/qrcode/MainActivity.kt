@@ -17,7 +17,8 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.MultiFormatWriter
 import com.google.zxing.WriterException
-import com.google.zxing.integration.android.IntentIntegrator
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
 import com.mukesh.qrcode.databinding.ActivityMainBinding
 import java.io.File
 import java.io.FileOutputStream
@@ -35,6 +36,18 @@ class MainActivity : AppCompatActivity() {
     private var scanText: String? = null
     // Which tab is showing, so rotation doesn't bounce the user back to Generate.
     private var scanTabShown = false
+
+    // Replaces the deprecated startActivityForResult/onActivityResult flow.
+    // On cancel, contents is null, so the previous scan result stays untouched.
+    private val scanLauncher = registerForActivityResult(ScanContract()) { result ->
+        val text = result.contents
+        if (text != null) {
+            scanText = text
+            b.tvScanResult.text = text
+            b.tvScanFormat.text = result.formatName ?: ""
+            b.btnOpenUrl.visibility = if (isWebUrl(text)) View.VISIBLE else View.GONE
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -90,11 +103,11 @@ class MainActivity : AppCompatActivity() {
 
         // Scan tab
         b.btnScan.setOnClickListener {
-            val integrator = IntentIntegrator(this)
-            integrator.setDesiredBarcodeFormats(IntentIntegrator.ALL_CODE_TYPES)
-            integrator.setPrompt("Scan QR / Barcode")
-            integrator.setBeepEnabled(true)
-            integrator.initiateScan()
+            val options = ScanOptions()
+                .setDesiredBarcodeFormats(ScanOptions.ALL_CODE_TYPES)
+                .setPrompt("Scan QR / Barcode")
+                .setBeepEnabled(true)
+            scanLauncher.launch(options)
         }
 
         b.btnCopy.setOnClickListener {
@@ -244,24 +257,5 @@ class MainActivity : AppCompatActivity() {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         startActivity(Intent.createChooser(intent, "Share QR Code"))
-    }
-
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        val result = IntentIntegrator.parseActivityResult(requestCode, resultCode, data)
-        // parseActivityResult returns a non-null IntentResult even when the
-        // user cancels the scan (contents is just null in that case), so
-        // checking "result != null" alone wrongly overwrote the scan box
-        // with "No result" on every cancel instead of leaving it untouched.
-        if (result != null) {
-            val text = result.contents
-            if (text != null) {
-                scanText = text
-                b.tvScanResult.text = text
-                b.tvScanFormat.text = result.formatName ?: ""
-                b.btnOpenUrl.visibility = if (isWebUrl(text)) View.VISIBLE else View.GONE
-            }
-        } else {
-            super.onActivityResult(requestCode, resultCode, data)
-        }
     }
 }
